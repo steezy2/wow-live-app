@@ -29,7 +29,8 @@ bosses = ["The Coiled Altar", "Ula'tek"]
 levels = { lfr = 289, normal = 302, heroic = 315, mythic = 344 }
 
 # Mythic+: the end-of-dungeon loot by key level (0 is Mythic 0). The wiki leaves +11 and up blank; Method has +6 and
-# +7 at 302 instead of 305. `bonus` is what a bonus roll there gives, which the Droptimizer sims instead.
+# +7 at 302 instead of 305. `bonus` is what a bonus roll there gives, which the Droptimizer sims instead: only +10's is
+# known (the owner's word, Nov 29 2026), so +9 and lower sim at their end loot. Check it in the game each season.
 
 [[keys]]
 level = 0

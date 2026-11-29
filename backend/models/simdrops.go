@@ -54,8 +54,8 @@ type DifficultyLevels struct {
 	Mythic int `json:"mythic" toml:"mythic"`
 }
 
-// KeyLevels is the item level a Mythic+ key of Level (0 is Mythic 0) drops at its end, and Bonus the one a bonus roll
-// there gives (0 when it gives the end's), which a Droptimizer sims the dungeon's drops at.
+// KeyLevels is the item level a Mythic+ key of Level (0 is Mythic 0) drops at its end. Bonus is a bonus roll's level
+// there (0: the end's), which the Droptimizer uses.
 type KeyLevels struct {
 	Level int `json:"level" toml:"level"`
 	Loot  int `json:"loot" toml:"loot"`

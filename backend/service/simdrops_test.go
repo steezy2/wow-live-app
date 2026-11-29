@@ -58,6 +58,9 @@ func TestDropCombosFollowTheSpecAndDifficulty(t *testing.T) {
 			var got []string
 			for _, c := range combos {
 				got = append(got, c.swaps[0].Slot+":"+strconv.Itoa(c.swaps[0].In.Level))
+				if c.source == "Dungeon" && c.boss != "Dungeon" {
+					t.Errorf("a dungeon drop from %q, want the dungeon itself", c.boss)
+				}
 			}
 			if !slices.Equal(got, tt.want) {
 				t.Errorf("got %v, want %v (the plate chest is for another spec)", got, tt.want)
@@ -173,24 +176,6 @@ func TestDropCombosSkipWhatIsWorn(t *testing.T) {
 	}
 	if got := names(110); !slices.Equal(got, []string{"trinket1"}) {
 		t.Errorf("a higher level of the worn trinket: %v, want its own slot only (unique-equipped)", got)
-	}
-}
-
-func TestDropCombosRankADungeonNotItsBosses(t *testing.T) {
-	p := gearProfile(false)
-	p.Class, p.Spec = "shaman", "elemental"
-	combos, err := dropCombos(p, testDrops(), "heroic", 0, dropUpgrade{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	var got []string
-	for _, c := range combos {
-		if c.source == "Dungeon" {
-			got = append(got, c.boss+":"+c.swaps[0].Slot)
-		}
-	}
-	if want := []string{"Dungeon:trinket1", "Dungeon:trinket2"}; !slices.Equal(got, want) {
-		t.Errorf("got %v, want %v: the trinket both bosses drop once, under the dungeon", got, want)
 	}
 }
 

@@ -4,7 +4,7 @@ import { full } from './format'
 import { Gain, SwapRows } from './SimRows'
 import { ItemLine } from './SimItem'
 import { useItemInfo } from './simItems'
-import { type RankBy, rankSuggestions } from './simOptions'
+import { dropFrom, type RankBy, rankSuggestions } from './simOptions'
 import { tip } from './tipAttrs'
 
 const RANKS: [RankBy, string][] = [
@@ -68,9 +68,7 @@ function Change(props: {
       {worn && <ItemLine item={worn} info={info.get(worn.id)} />}
       {s.swaps && <SwapRows swaps={s.swaps} info={info} />}
       {s.boss && (
-        <span className="muted small">
-          {s.boss} · {s.source}
-        </span>
+        <span className="muted small">{dropFrom(s.boss, s.source)}</span>
       )}
       <span className="muted small">{s.evidence}</span>
       {s.variant && onTry && (

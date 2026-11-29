@@ -6,7 +6,7 @@ import { AbilityBars, AbilityLog, BuffBars } from './SimBreakdown'
 import { ItemLine } from './SimItem'
 import { useItemInfo, useSpellInfo } from './simItems'
 import { simClassColor, simClassName } from './classColors'
-import { groupLabel, kindLabel, unitOf } from './simOptions'
+import { dropFrom, groupLabel, kindLabel, unitOf } from './simOptions'
 import { Gain, SwapRows } from './SimRows'
 import { SimSuggestions } from './SimSuggestions'
 
@@ -150,9 +150,7 @@ function Combos(props: { combos: SimCombo[]; equipped: number; drops: boolean; c
                 {c.swaps.length === 0 && <span>Current gear</span>}
                 <SwapRows swaps={c.swaps} info={info} />
                 {drops && (
-                  <span className="muted small">
-                    {c.boss} · {c.source}
-                  </span>
+                  <span className="muted small">{dropFrom(c.boss, c.source)}</span>
                 )}
                 {c.consumable && <span className="muted small">with {c.consumable}</span>}
               </div>
