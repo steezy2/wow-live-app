@@ -4,6 +4,8 @@ What changed, newest first. Each PR adds its lines under `[Unreleased]`.
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-11-29
+
 ### Fixed
 
 - **Droptimizer and Suggest sim a +10's dungeon gear as a bonus roll gives it:** Myth 318, so fully upgraded it is
