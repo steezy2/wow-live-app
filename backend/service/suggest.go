@@ -650,7 +650,7 @@ func (r suggestRun) farm(drops []gearCombo) ([]models.Suggestion, string, error)
 		}
 		in := d.swaps[0].In
 		s := models.Suggestion{Kind: "farm", What: fmt.Sprintf("Farm %s (%d) from %s", in.Name, in.Level, d.boss),
-			Evidence: fmt.Sprintf("the Droptimizer at %s and +%d, fully upgraded (with Venomstones where they fit)",
+			Evidence: fmt.Sprintf("the Droptimizer at %s and +%d (bonus roll), fully upgraded (with Venomstones where they fit)",
 				defaultDropDifficulty, r.sims.Choices().DefaultKeyLevel),
 			Swaps: slimmed(d.swaps), Source: d.source, Boss: d.boss}
 		if gained(&s, set, both) {

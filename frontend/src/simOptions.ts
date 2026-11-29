@@ -80,6 +80,9 @@ const GROUP_LABELS: Record<string, string> = {
 /** A group's name on the page: "Rings" for "finger", else the group capitalized. */
 export const groupLabel = (group: string) => GROUP_LABELS[group] ?? group.charAt(0).toUpperCase() + group.slice(1)
 
+/** Where a drop comes from: "Boss · Raid", or a dungeon's name alone (its drops are one source). */
+export const dropFrom = (boss?: string, source?: string) => (boss === source ? source : `${boss} · ${source}`)
+
 /** The paper doll's column each group is drawn in: 0 down the left, 1 down the right, 2 along the bottom (weapons). */
 const DOLL_COLUMNS: Record<string, number> = {
   head: 0, neck: 0, shoulder: 0, back: 0, chest: 0, wrist: 0,

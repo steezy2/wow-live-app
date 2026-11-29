@@ -4,6 +4,13 @@ What changed, newest first. Each PR adds its lines under `[Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Droptimizer and Suggest sim a +10's dungeon gear as a bonus roll gives it:** Myth 318, so fully upgraded it is
+  334 (341 with Venomstones) instead of the end-of-dungeon Hero 321. `KeyLevels.bonus` in `reference/sim-drops.toml`.
+- **The Droptimizer ranks each dungeon, not each dungeon boss:** a bonus roll can give any of a dungeon's drops, so
+  they are one source (`dungeonLoot` in `service/simdrops.go`).
+
 ## [0.5.7] - 2026-11-28
 
 ### Added

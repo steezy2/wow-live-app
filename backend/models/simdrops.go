@@ -54,10 +54,12 @@ type DifficultyLevels struct {
 	Mythic int `json:"mythic" toml:"mythic"`
 }
 
-// KeyLevels is the item level a Mythic+ key of Level (0 is Mythic 0) drops at its end.
+// KeyLevels is the item level a Mythic+ key of Level (0 is Mythic 0) drops at its end. Bonus is a bonus roll's level
+// there (0: the end's), which the Droptimizer uses.
 type KeyLevels struct {
 	Level int `json:"level" toml:"level"`
 	Loot  int `json:"loot" toml:"loot"`
+	Bonus int `json:"bonus,omitempty" toml:"bonus"`
 }
 
 // SimDropLevels is reference/sim-drops.toml, kept by hand: the season it is for, the DisplaySeasonID its raid's
