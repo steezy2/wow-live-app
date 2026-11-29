@@ -75,6 +75,8 @@ How the desktop app's Sim tab runs SimulationCraft. `CLAUDE.md` points here; thi
 
 - `simdrops.go` (`maxDrops`). Drop data is `reference/sim-drops.json` (`go run ./cmd/simref`, embedded in the app)
   with item levels in the hand-kept `reference/sim-drops.toml`.
+- A dungeon is one source (`dungeonLoot`: every boss's drops, each once), as a bonus roll can give any of them, and its
+  drops come at the key level's `bonus` (a bonus roll's level: +10 is Myth 1, 318) where it has one, else its `loot`.
 - `Upgrade` (`dropUpgrade`, `upgradedLevel`) sims each drop as dropped (empty), at the top rank of its upgrade track
   (`max`, `trackOf`/`rankLevel`) plus `venomstoneLevels` on a Hero or Myth weapon, trinket or neck (Ascendant
   Venomstones: Myth 334 to 341), at the rank of the gear worn in its slot (`match`) or at a rank number.

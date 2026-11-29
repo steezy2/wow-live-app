@@ -1,6 +1,7 @@
 package service
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strconv"
@@ -71,12 +72,12 @@ type dropUpgrade struct {
 	Match  bool
 }
 
-// dropCombos is one combination per piece of gear the season's raid bosses (at difficulty) and dungeons (at key level
-// keyLevel) drop that the character's spec can loot, each replacing what is worn in its slot, at the top rank of its
-// upgrade track in upgrades (none keeps the level it drops at). A ring or trinket is tried in both slots, except the
-// one beside a copy of it (unique-equipped); a two-hander empties the off-hand. A one-hander only ever goes in the
-// main hand, so a dual-wielder's off-hand isn't covered, and beside a worn two-hander it is simmed with an empty
-// off-hand. Nothing to sim, or over maxDrops, is ErrBadSimOptions.
+// dropCombos is one combination per piece of gear the season's raid bosses (at difficulty) and dungeons (each as one
+// source, at key level keyLevel's bonus roll level where it has one) drop that the character's spec can loot, each
+// replacing what is worn in its slot, at the top rank of its upgrade track in upgrades (none keeps the level it drops
+// at). A ring or trinket is tried in both slots, except the one beside a copy of it (unique-equipped); a two-hander
+// empties the off-hand. A one-hander only ever goes in the main hand, so a dual-wielder's off-hand isn't covered, and
+// beside a worn two-hander it is simmed with an empty off-hand. Nothing to sim, or over maxDrops, is ErrBadSimOptions.
 func dropCombos(p models.SimProfile, d models.SimDrops, difficulty string, keyLevel int,
 	up dropUpgrade) ([]gearCombo, error) {
 	spec := specIDOf(d, p)
@@ -132,15 +133,27 @@ func dropCombos(p models.SimProfile, d models.SimDrops, difficulty string, keyLe
 		}
 	}
 	for _, dungeon := range d.Dungeons {
-		for _, boss := range dungeon.Bosses {
-			add(dungeon, boss, d.Keys[key].Loot)
-		}
+		add(dungeon, dungeonLoot(dungeon), cmp.Or(d.Keys[key].Bonus, d.Keys[key].Loot))
 	}
 	if len(combos) == 0 || len(combos) > maxDrops {
 		return nil, fmt.Errorf("%w: %d drops fit this spec, and a Droptimizer sims 1 to %d", ErrBadSimOptions, len(combos),
 			maxDrops)
 	}
 	return combos, nil
+}
+
+// dungeonLoot is all of a dungeon's bosses' drops as one "boss" named after the dungeon, each item once: a bonus roll
+// can give any of them, so a Droptimizer ranks a dungeon, not its bosses.
+func dungeonLoot(dungeon models.DropSource) models.DropBoss {
+	loot := models.DropBoss{Name: dungeon.Name}
+	for _, boss := range dungeon.Bosses {
+		for _, item := range boss.Items {
+			if !slices.ContainsFunc(loot.Items, func(i models.DropItem) bool { return i.ID == item.ID }) {
+				loot.Items = append(loot.Items, item)
+			}
+		}
+	}
+	return loot
 }
 
 // specIDOf is the ID of the character's spec, 0 when the reference has none.

@@ -12,8 +12,9 @@ import (
 )
 
 // testDrops is a raid boss dropping a ring (for any spec), a plate chest (for spec 1 only), a two-hander and a
-// one-hander, and a dungeon boss dropping a trinket.
+// one-hander, and a dungeon whose two bosses both drop a trinket; a +12 bonus roll gives more than its end.
 func testDrops() models.SimDrops {
+	trinket := models.DropItem{ID: 5, Name: "Trinket", Slot: "trinket", Specs: []int{1}}
 	return models.SimDrops{
 		Specs: map[int]models.SimSpec{1: {Class: "shaman", Spec: "elemental"}, 2: {Class: "warrior", Spec: "arms"}},
 		Raids: []models.DropSource{{Name: "Raid", Bosses: []models.DropBoss{{Name: "Boss",
@@ -21,9 +22,10 @@ func testDrops() models.SimDrops {
 			Items: []models.DropItem{{ID: 1, Name: "Ring", Slot: "finger"},
 				{ID: 2, Name: "Chest", Slot: "chest", Specs: []int{2}},
 				{ID: 3, Name: "Staff", Slot: "two_hand", Specs: []int{1}}, {ID: 4, Name: "Wand", Slot: "one_hand"}}}}}},
-		Dungeons: []models.DropSource{{Name: "Dungeon", Bosses: []models.DropBoss{{Name: "Last",
-			Items: []models.DropItem{{ID: 5, Name: "Trinket", Slot: "trinket", Specs: []int{1}}}}}}},
-		Keys: []models.KeyLevels{{Level: 0, Loot: 90}, {Level: 10, Loot: 105}},
+		Dungeons: []models.DropSource{{Name: "Dungeon", Bosses: []models.DropBoss{
+			{Name: "First", Items: []models.DropItem{trinket}},
+			{Name: "Last", Items: []models.DropItem{trinket}}}}},
+		Keys: []models.KeyLevels{{Level: 0, Loot: 90}, {Level: 10, Loot: 105}, {Level: 12, Loot: 108, Bonus: 115}},
 	}
 }
 
@@ -39,6 +41,8 @@ func TestDropCombosFollowTheSpecAndDifficulty(t *testing.T) {
 	}{
 		{"heroic raid and a +10", "heroic", 10, 12,
 			[]string{"finger1:120", "finger2:120", "main_hand:120", "main_hand:120", "trinket1:105", "trinket2:105"}},
+		{"a +12 at its bonus roll's level", "heroic", 12, 12,
+			[]string{"finger1:120", "finger2:120", "main_hand:120", "main_hand:120", "trinket1:115", "trinket2:115"}},
 		{"lfr raid and mythic 0", "lfr", 0, 12,
 			[]string{"finger1:100", "finger2:100", "main_hand:100", "main_hand:100", "trinket1:90", "trinket2:90"}},
 		{"a ring already worn in the other slot is unique-equipped", "heroic", 10, 1,
@@ -169,6 +173,24 @@ func TestDropCombosSkipWhatIsWorn(t *testing.T) {
 	}
 	if got := names(110); !slices.Equal(got, []string{"trinket1"}) {
 		t.Errorf("a higher level of the worn trinket: %v, want its own slot only (unique-equipped)", got)
+	}
+}
+
+func TestDropCombosRankADungeonNotItsBosses(t *testing.T) {
+	p := gearProfile(false)
+	p.Class, p.Spec = "shaman", "elemental"
+	combos, err := dropCombos(p, testDrops(), "heroic", 0, dropUpgrade{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, c := range combos {
+		if c.source == "Dungeon" {
+			got = append(got, c.boss+":"+c.swaps[0].Slot)
+		}
+	}
+	if want := []string{"Dungeon:trinket1", "Dungeon:trinket2"}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v: the trinket both bosses drop once, under the dungeon", got, want)
 	}
 }
 
